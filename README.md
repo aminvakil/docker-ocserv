@@ -72,16 +72,22 @@ All the variables to this image is optional, which means you don't have to type 
 
 `NO_TEST_USER`, while this variable is set to not empty, the `test` user will not be created. You have to create your own user with password. The default value is to create `test` user with password `test`.
 
+`OC_TCP_PORT`, the TCP port ocserv listens on inside the container. The default value is `443`. Remember to publish the same port with `-p` when changing it.
+
+`OC_UDP_PORT`, the UDP port ocserv listens on inside the container (used for DTLS). The default value is `443`. Remember to publish the same port with `-p`/`--publish .../udp` when changing it.
+
 The default values of the above environment variables:
 
-|   Variable   |     Default     |
-|:------------:|:---------------:|
-|  **CA_CN**   |      VPN CA     |
-|  **CA_ORG**  |     Big Corp    |
-| **CA_DAYS**  |       9999      |
-|  **SRV_CN**  | www.example.com |
-| **SRV_ORG**  |    My Company   |
-| **SRV_DAYS** |       9999      |
+|   Variable    |     Default     |
+|:-------------:|:---------------:|
+|  **CA_CN**    |      VPN CA     |
+|  **CA_ORG**   |     Big Corp    |
+| **CA_DAYS**   |       9999      |
+|  **SRV_CN**   | www.example.com |
+| **SRV_ORG**   |    My Company   |
+| **SRV_DAYS**  |       9999      |
+| **OC_TCP_PORT** |       443       |
+| **OC_UDP_PORT** |       443       |
 
 ### Running examples
 
@@ -113,6 +119,12 @@ Start an instance as above but without test user
 
 ```bash
 docker run --name ocserv --sysctl net.ipv4.ip_forward=1 --cap-add NET_ADMIN --security-opt no-new-privileges -p 443:443 -p 443:443/udp -e CA_CN="My CA" -e CA_ORG="My Corp" -e CA_DAYS=3650 -e SRV_CN=my.test.com -e SRV_ORG="My Test" -e SRV_DAYS=365 -e NO_TEST_USER=1 -v /some/path/to/ocpasswd:/etc/ocserv/ocpasswd -d quay.io/aminvakil/ocserv
+```
+
+Start an instance listening on TCP port `4443` and UDP port `4443` instead of the default `443`
+
+```bash
+docker run --name ocserv --sysctl net.ipv4.ip_forward=1 --cap-add NET_ADMIN --security-opt no-new-privileges -p 4443:4443 -p 4443:4443/udp -e OC_TCP_PORT=4443 -e OC_UDP_PORT=4443 -d quay.io/aminvakil/ocserv
 ```
 
 **WARNING:** The ocserv requires the ocpasswd file to start, if `NO_TEST_USER=1` is provided, there will be no ocpasswd created, which will stop the container immediately after start it. You must specific a ocpasswd file pointed to `/etc/ocserv/ocpasswd` by using the volume argument `-v` by docker as demonstrated above.

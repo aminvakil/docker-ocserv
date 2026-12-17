@@ -5,6 +5,8 @@ LABEL maintainer="Amin Vakil <info@aminvakil.com>, Dmitry Romashov <dmitry@romas
 ENV OC_VERSION=1.6.1
 ENV OC_IPV4_NETWORK="192.168.99.0"
 ENV OC_IPV4_NETMASK="255.255.255.0"
+ENV OC_TCP_PORT="443"
+ENV OC_UDP_PORT="443"
 
 RUN apk add --no-cache bash
 
@@ -63,6 +65,8 @@ RUN sed -e 's/\.\/sample\.passwd/\/etc\/ocserv\/ocpasswd/' \
 	    -e 's/#\(compression.*\)/\1/' \
 	    -e '/^ipv4-network = /{s/192.168.1.0/${OC_IPV4_NETWORK}/}' \
 	    -e '/^ipv4-netmask = /{s/255.255.255.0/${OC_IPV4_NETMASK}/}' \
+	    -e '/^tcp-port = /{s/443/${OC_TCP_PORT}/}' \
+	    -e '/^udp-port = /{s/443/${OC_UDP_PORT}/}' \
 	    -e 's/192.168.1.2/8.8.8.8/' \
 	    -e 's/^route/#route/' \
 	    -e 's/^no-route/#no-route/' \
